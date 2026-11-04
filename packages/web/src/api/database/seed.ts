@@ -32,13 +32,20 @@ const run = <T>(proc: any, input?: unknown): Promise<T> => call(proc, input, ctx
 
 async function main() {
   // Destructive: the seed deletes every row. Never allow an accidental run
-  // against a hosted or production database.
+  // against a hosted or production database. A libsql:// / http(s):// URL, or
+  // a production environment, always aborts — the demo data reaches a hosted
+  // database only through an explicit `--from-file` import, never this script.
   const databaseUrl = process.env.DATABASE_URL ?? "";
-  if (!databaseUrl.startsWith("file:")) {
+  const hosted = !databaseUrl.startsWith("file:");
+  const production = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+  if (hosted || production) {
     console.error(
       "Refusing to seed a non-local database.\n" +
-        "The demo seed only runs against a local SQLite file (DATABASE_URL=file:local.db).\n" +
-        "Hosted databases must be migrated and loaded, never reseeded.",
+        `  DATABASE_URL=${hosted ? databaseUrl.replace(/:\/\/.*/, "://<redacted>") : "(local file)"}\n` +
+        `  NODE_ENV=${process.env.NODE_ENV ?? "(unset)"}${process.env.VERCEL ? " VERCEL=set" : ""}\n` +
+        "The demo seed only runs against a local SQLite file (DATABASE_URL=file:local.db)\n" +
+        "with NODE_ENV not set to production. Hosted databases are migrated (0000-0005)\n" +
+        "and, if needed, cleaned with `bun run db:purge-demo`; never reseeded.",
     );
     process.exit(1);
   }
