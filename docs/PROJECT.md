@@ -1,4 +1,4 @@
-# Mwandi Waters — Project Summary
+# Mwandi Waters ï¿½ Project Summary
 
 A water utility billing platform: clients manage their account and pay bills
 with M-Pesa; staff and administrators see the ledger. Production is live at
@@ -12,7 +12,7 @@ administrators get a separate console for collections, arrears, and the
 connection pipeline.
 
 This is a **demo**. Daraja credentials are not configured, so every payment is
-simulated and clearly labelled "Demo mode" — no money moves. Real STK Push
+simulated and clearly labelled "Demo mode" ï¿½ no money moves. Real STK Push
 activates automatically when the five `MPESA_*` variables are set.
 
 ## Architecture
@@ -47,13 +47,14 @@ packages/web/
 
 ## The demo flow
 
-1. Sign in as **Wanjiru** (`0712 345 678` / `Mwandi@2026`).
+1. Sign in as **Wanjiru** (`0712 345 678`) with the demo password configured
+   for that login (see [DEPLOYMENT.md](./DEPLOYMENT.md) Â§1f).
 2. Overview shows **KES 1,560.00 outstanding**, INV-00002 overdue 20 Oct 2026.
 3. Open the payment dialog: invoice, billing period, 18.4 units, 2,760 billed
    / 1,200 paid / 1,560 remaining, phone prefilled to `0712 345 678`.
 4. Confirm. The button shows the amount; the dialog displays a **Demo mode**
    badge. The invoice becomes Paid, the balance drops to 0.
-5. Download the receipt — a server-generated PDF at
+5. Download the receipt ï¿½ a server-generated PDF at
    `/api/receipts/<paymentId>.pdf`, auth and ownership enforced.
 6. As **staff**, `/staff` shows the overview and `/staff/payments` the ledger.
    As **admin**, `/admin/payments` renders (nested routes work, no blank
@@ -61,15 +62,19 @@ packages/web/
 
 ## Roles and logins
 
-All passwords are `Mwandi@2026`. The login page accepts phone, account number,
-or email.
+Passwords are **never stored in this repository or these docs**. On a local
+development database the seeded logins share a known demo password; on the
+hosted database you set the operator passwords through the environment and
+rotate them before go-live (`bun run db:rotate-credentials`, see
+[DEPLOYMENT.md](./DEPLOYMENT.md) Â§1f). The login page accepts phone, account
+number, or email.
 
 | Role | Email | Phone | Account |
 | --- | --- | --- | --- |
 | Client | `wanjiru@example.co.ke` | `0712 345 678` | `ACC-0001` |
-| Staff | `staff@mwandiwaters.co.ke` | `+254700000003` | — |
-| Admin | `admin@mwandiwaters.co.ke` | `+254700000002` | — |
-| Super admin | `super@mwandiwaters.co.ke` | `+254700000001` | — |
+| Staff | `staff@mwandiwaters.co.ke` | `+254700000003` | ï¿½ |
+| Admin | `admin@mwandiwaters.co.ke` | `+254700000002` | ï¿½ |
+| Super admin | `super@mwandiwaters.co.ke` | `+254700000001` | ï¿½ |
 
 ## Live setup
 
@@ -84,12 +89,12 @@ variables for Production and Preview: `DATABASE_URL`, `DATABASE_AUTH_TOKEN`,
 - **Hosted**: `cd packages/web && CONFIRM_HOSTED_RESET=yes bun run db:reset-demo`
 - **Local**: back up `local.db`, then the guarded seed (refuses non-`file:` URLs)
 
-Both restore Wanjiru's baseline — balance 1,560, INV-00002 OVERDUE, 1,200
-paid — and remove simulated STK transactions. Other clients are untouched.
+Both restore Wanjiru's baseline ï¿½ balance 1,560, INV-00002 OVERDUE, 1,200
+paid ï¿½ and remove simulated STK transactions. Other clients are untouched.
 
 ## Source of truth
 
-- `DEPLOYMENT.md` — how to deploy, verify, and reset
-- `design.md` — the original design notes
-- `docs/reset-demo.sql` — the hosted reset script
-- `README.md` — template contract for the workspace commands
+- `DEPLOYMENT.md` ï¿½ how to deploy, verify, and reset
+- `design.md` ï¿½ the original design notes
+- `docs/reset-demo.sql` ï¿½ the hosted reset script
+- `README.md` ï¿½ template contract for the workspace commands
