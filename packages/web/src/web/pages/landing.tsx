@@ -37,6 +37,13 @@ function Navbar({ onTrack }: { onTrack: () => void }) {
       )}
       style={{ top: "env(safe-area-inset-top, 0px)" }}
     >
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-full h-5 bg-linear-to-b from-black/10 to-transparent transition-opacity duration-300 dark:from-black/40",
+          scrolled ? "opacity-100" : "opacity-0",
+        )}
+      />
       <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-5">
         <Link
           to="/"
@@ -71,14 +78,14 @@ function Navbar({ onTrack }: { onTrack: () => void }) {
           {me.data ? (
             <Link
               to={me.data.home}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-[13px] font-semibold text-onbrand transition hover:opacity-90 sm:px-5 sm:text-sm"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-[13px] font-semibold text-onbrand transition hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98] sm:px-5 sm:text-sm"
             >
               Dashboard <ArrowRight className="hidden size-3.5 sm:block" aria-hidden />
             </Link>
           ) : (
             <Link
               to="/login"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 text-[13px] font-semibold text-onbrand transition hover:opacity-90 sm:px-5 sm:text-sm"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 text-[13px] font-semibold text-onbrand transition hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98] sm:px-5 sm:text-sm"
             >
               Sign in
             </Link>
@@ -332,7 +339,7 @@ export const Landing = function Landing() {
 
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:grid-cols-2 md:py-24">
-          <div>
+          <div style={{ "--anim-step": "100ms" } as React.CSSProperties}>
             <h1 className="anim-up font-head text-[2.5rem] font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl xl:text-6xl">
               Water Connection Services <span className="whitespace-nowrap text-brand">Made Simple</span>
             </h1>
@@ -365,7 +372,10 @@ export const Landing = function Landing() {
               </Link>
             </p>
           </div>
-          <div className="anim-right" style={{ "--i": 1 } as React.CSSProperties}>
+          <div
+            className="anim-right"
+            style={{ "--i": 1, "--anim-step": "100ms" } as React.CSSProperties}
+          >
             <WaterTank />
           </div>
         </section>
@@ -396,10 +406,12 @@ export const Landing = function Landing() {
             </h2>
           </Reveal>
           <Reveal delay={1} className="relative mt-12">
-            <div aria-hidden className="absolute left-5 right-5 top-5 hidden h-px bg-line md:block" />
-            <ol className="relative grid gap-10 md:grid-cols-4 md:gap-6">
+            <div aria-hidden className="absolute left-5 right-5 top-5 hidden h-px md:block">
+              <div className="line-draw-x h-full w-full bg-line" />
+            </div>
+            <ol className="reveal-steps relative grid gap-10 md:grid-cols-4 md:gap-6">
               {HOW.map((step, i) => (
-                <li key={step.title} className="relative">
+                <li key={step.title} className="relative" style={{ "--i": i } as React.CSSProperties}>
                   <span className="relative grid size-10 place-items-center rounded-full bg-brand font-head font-extrabold text-onbrand ring-4 ring-bg">
                     {i + 1}
                   </span>
