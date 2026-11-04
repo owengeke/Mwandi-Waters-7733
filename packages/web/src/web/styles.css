@@ -7,11 +7,25 @@
   --font-display: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Open Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Canonical names used by the public site: font-head for headings, font-body for copy. */
+  --font-head: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Open Sans", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Public-site colour tokens. Every one resolves through a CSS variable, so
+     switching .dark on <html> re-points the whole palette in one step. */
+  --color-bg: var(--bg);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-brand: var(--brand);
+  --color-onbrand: var(--onbrand);
+  --color-soft: var(--soft);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -49,101 +63,122 @@
 
 :root {
   --radius: 0.625rem;
-  --background: #fafcff;
-  --foreground: #0b1b2e;
+
+  /* ---- Canonical palette (light) ---- */
+  --bg: #fafcff;
   --card: #ffffff;
-  --card-foreground: #0b1b2e;
-  --popover: #ffffff;
-  --popover-foreground: #0b1b2e;
-  --primary: #0077b6;
-  --primary-foreground: #ffffff;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --mute: #475569;
+  --brand: #0077b6;
+  --onbrand: #ffffff;
+  --soft: #eaf5fc;
+
+  /* ---- Legacy semantic aliases (keep the rest of the app on one palette) ---- */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--onbrand);
   --secondary: #eef4fa;
-  --secondary-foreground: #0b1b2e;
+  --secondary-foreground: var(--ink);
   --muted: #eef4fa;
-  --muted-foreground: #5b6b7f;
+  --muted-foreground: var(--mute);
   --accent: #e3f2fb;
   --accent-foreground: #005a8a;
   --destructive: #c62828;
   --success: #12805c;
   --warning: #b45309;
-  --border: #dce6f0;
+  --border: var(--line);
   --input: #cfdbe7;
-  --ring: #0077b6;
+  --ring: var(--brand);
   --chart-1: #0077b6;
   --chart-2: #00a6c8;
   --chart-3: #12805c;
   --chart-4: #b45309;
   --chart-5: #5b6b7f;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #0b1b2e;
-  --sidebar-primary: #0077b6;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--onbrand);
   --sidebar-accent: #e3f2fb;
   --sidebar-accent-foreground: #005a8a;
-  --sidebar-border: #dce6f0;
-  --sidebar-ring: #0077b6;
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--brand);
   --contour: rgba(0, 119, 182, 0.06);
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-enter: 420ms;
 }
 
 .dark {
-  --background: #0b132b;
-  --foreground: #e6eef7;
+  /* ---- Canonical palette (dark) ---- */
+  --bg: #0b132b;
   --card: #1e293b;
-  --card-foreground: #e6eef7;
-  --popover: #1e293b;
-  --popover-foreground: #e6eef7;
-  --primary: #3ba4e0;
-  --primary-foreground: #06101f;
+  --line: #334155;
+  --ink: #f8fafc;
+  --mute: #94a3b8;
+  --brand: #38bdf8;
+  --onbrand: #0b132b;
+  --soft: rgba(56, 189, 248, 0.1);
+
+  /* ---- Legacy semantic aliases ---- */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--onbrand);
   --secondary: #16213a;
-  --secondary-foreground: #e6eef7;
+  --secondary-foreground: var(--ink);
   --muted: #16213a;
-  --muted-foreground: #94a3b8;
+  --muted-foreground: var(--mute);
   --accent: #173252;
   --accent-foreground: #9fd4f3;
   --destructive: #f87171;
   --success: #34d399;
   --warning: #fbbf24;
-  --border: #2a3a52;
+  --border: var(--line);
   --input: #334763;
-  --ring: #3ba4e0;
-  --chart-1: #3ba4e0;
+  --ring: var(--brand);
+  --chart-1: #38bdf8;
   --chart-2: #22d3ee;
   --chart-3: #34d399;
   --chart-4: #fbbf24;
   --chart-5: #94a3b8;
   --sidebar: #111b33;
-  --sidebar-foreground: #e6eef7;
-  --sidebar-primary: #3ba4e0;
-  --sidebar-primary-foreground: #06101f;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--onbrand);
   --sidebar-accent: #173252;
   --sidebar-accent-foreground: #9fd4f3;
-  --sidebar-border: #22314a;
-  --sidebar-ring: #3ba4e0;
-  --contour: rgba(59, 164, 224, 0.05);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--brand);
+  --contour: rgba(56, 189, 248, 0.05);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-line outline-ring/50;
   }
   html {
     -webkit-font-smoothing: antialiased;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-bg text-ink font-body;
     background-image:
       repeating-radial-gradient(circle at 100% 0%, transparent 0 38px, var(--contour) 38px 39px),
       none;
     background-attachment: fixed;
   }
   h1, h2, h3, h4 {
-    @apply font-display;
+    @apply font-head;
     letter-spacing: -0.02em;
   }
   input, select, textarea, button {
-    @apply font-sans;
+    @apply font-body;
   }
   /* Smooth focus ring on form controls. */
   input, select, textarea {
@@ -151,6 +186,14 @@
       box-shadow 200ms var(--ease-soft),
       border-color 200ms var(--ease-soft),
       background-color 200ms var(--ease-soft);
+  }
+  /* Fallback focus ring: every interactive element stays visible on keyboard. */
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   /* Gentle press/hover feedback on buttons (transform only, no layout shift). */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
