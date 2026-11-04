@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { ArrowRight, Check, CircleX, Search } from "lucide-react";
+import { ArrowRight, Check, CircleX, CreditCard, Droplet, MessageCircle, Search } from "lucide-react";
 import { BrandMark } from "../components/app-shell";
 import { ThemeToggle } from "../components/theme-switcher";
 import { Modal } from "../components/modal";
 import { Reveal } from "../components/reveal";
+import { WaterTank } from "../components/water-tank";
 import { Field, FormError, Input, PrimaryButton } from "../components/form";
 import { StatusBadge } from "../components/status-badge";
 import { useApplyConnection, useMe, useTrackApplication } from "../queries/portal";
@@ -31,43 +32,53 @@ function Navbar({ onTrack }: { onTrack: () => void }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 border-b transition-colors duration-200",
-        scrolled
-          ? "border-border/60 bg-background/85 backdrop-blur-md"
-          : "border-transparent bg-background",
+        "sticky top-0 z-30 border-b border-line backdrop-blur-md transition-colors duration-200",
+        scrolled ? "bg-bg/90" : "bg-bg/75",
       )}
+      style={{ top: "env(safe-area-inset-top, 0px)" }}
     >
-      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-2 px-5 md:px-8 sm:gap-4">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
+      <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-5">
+        <Link
+          to="/"
+          className="flex min-h-11 shrink-0 items-center gap-2.5 font-head text-base font-extrabold tracking-tight text-ink sm:text-lg"
+        >
           <BrandMark className="size-8" />
-          <span className="whitespace-nowrap font-display text-[16px] font-bold tracking-tight text-foreground sm:text-[17px]">
-            Mwandi Waters
-          </span>
+          <span className="whitespace-nowrap">Mwandi Waters</span>
         </Link>
-        <nav className="hidden items-center gap-8 text-sm font-medium text-muted-foreground md:flex" aria-label="Site">
-          <a href="#how-it-works" className="transition-colors hover:text-foreground">
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+          <a
+            href="#how-it-works"
+            className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-mute transition-colors hover:bg-soft hover:text-ink"
+          >
             How it works
           </a>
-          <Link to="/login" className="transition-colors hover:text-foreground">
+          <Link
+            to="/login"
+            className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-mute transition-colors hover:bg-soft hover:text-ink"
+          >
             Pay your bill
           </Link>
-          <button type="button" onClick={onTrack} className="transition-colors hover:text-foreground">
+          <button
+            type="button"
+            onClick={onTrack}
+            className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-mute transition-colors hover:bg-soft hover:text-ink"
+          >
             Track application
           </button>
         </nav>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-          <ThemeToggle className="size-11" />
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           {me.data ? (
             <Link
               to={me.data.home}
-              className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-primary px-3 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4 sm:text-sm"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-[13px] font-semibold text-onbrand transition hover:opacity-90 sm:px-5 sm:text-sm"
             >
-              Dashboard <ArrowRight className="hidden size-3.5 sm:block" />
+              Dashboard <ArrowRight className="hidden size-3.5 sm:block" aria-hidden />
             </Link>
           ) : (
             <Link
               to="/login"
-              className="inline-flex h-11 items-center rounded-lg bg-primary px-3 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-5 sm:text-sm"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand px-4 text-[13px] font-semibold text-onbrand transition hover:opacity-90 sm:px-5 sm:text-sm"
             >
               Sign in
             </Link>
@@ -280,105 +291,21 @@ function TrackModal({ open, onClose, track, value, setValue }: {
   );
 }
 
-/* ---------------- Hero ---------------- */
-
-const HERO_STEPS = [
-  { label: "Application submitted", done: true, current: false, detail: null },
-  { label: "Site survey approved", done: true, current: false, detail: null },
-  { label: "Installation fee", done: false, current: true, detail: "KES 6,500.00 due" },
-  { label: "Meter installed", done: false, current: false, detail: null },
-] as const;
-
-function HeroPanel() {
-  return (
-    <div className="relative mx-auto w-full max-w-[520px]">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[min(130%,640px)] -translate-x-1/2 -translate-y-1/2"
-      >
-        <div className="ripple absolute inset-[6%] rounded-full border border-primary/12" />
-        <div className="ripple ripple-2 absolute inset-[19%] rounded-full border border-primary/12" />
-        <div className="ripple ripple-3 absolute inset-[32%] rounded-full border border-primary/12" />
-      </div>
-
-      <figure className="relative">
-        <div className="rounded-2xl border bg-card p-6 shadow-[0_24px_70px_-40px_rgba(11,27,46,0.45)]">
-          <div className="flex items-start justify-between gap-3">
-            <p className="font-display text-[17px] font-bold tracking-tight text-foreground">
-              Application REQ-0042
-            </p>
-            <span className="shrink-0 rounded-full bg-[#fef3c7] px-2.5 py-1 text-[11px] font-semibold text-[#b45309] dark:bg-amber-500/15 dark:text-amber-300">
-              Awaiting payment
-            </span>
-          </div>
-
-          <ol className="mt-6">
-            {HERO_STEPS.map((step, i) => (
-              <li key={step.label} className="relative flex gap-3.5 pb-5 last:pb-0">
-                {i < HERO_STEPS.length - 1 && (
-                  <span
-                    className={cn(
-                      "line-draw absolute left-[10px] top-6 h-[calc(100%-1.25rem)] w-0.5",
-                      i < 2 ? "bg-primary" : "bg-border",
-                    )}
-                    style={{ "--i": i } as React.CSSProperties}
-                    aria-hidden
-                  />
-                )}
-                <span
-                  style={{ "--i": i } as React.CSSProperties}
-                  className={cn(
-                    "tick relative z-10 flex size-[22px] shrink-0 items-center justify-center rounded-full border-2 bg-card",
-                    step.done && "border-primary bg-primary text-primary-foreground",
-                    !step.done && step.current && "pulse-dot border-primary",
-                    !step.done && !step.current && "border-border",
-                  )}
-                >
-                  {step.done && <Check className="size-3" strokeWidth={3} />}
-                </span>
-                <div className="-mt-0.5">
-                  <p
-                    className={cn(
-                      "text-[15px] font-semibold",
-                      step.done || step.current ? "text-foreground" : "text-muted-foreground",
-                    )}
-                  >
-                    {step.label}
-                  </p>
-                  {step.detail && <p className="text-sm text-muted-foreground">{step.detail}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-6 rounded-xl bg-[#eaf5fc] px-4 py-3.5 dark:bg-primary/10">
-            <p className="font-semibold text-foreground">Pay with M-Pesa</p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Paybill <span className="font-semibold text-foreground">522 533</span>, account number{" "}
-              <span className="font-semibold text-foreground">REQ-0042</span>
-            </p>
-          </div>
-        </div>
-        <figcaption className="mt-4 text-center text-sm text-muted-foreground">
-          An example of what you see when you track an application.
-        </figcaption>
-      </figure>
-    </div>
-  );
-}
-
 const FACTS = [
   {
     title: "One flat rate",
     body: "KES 150 per unit. No tiers and no surprises on your bill.",
+    Icon: Droplet,
   },
   {
     title: "Pay by M-Pesa",
     body: "Use Paybill 522 533 with your account number, or pay online.",
+    Icon: CreditCard,
   },
   {
     title: "Bills on WhatsApp",
-    body: "Get every invoice and receipt on your phone as soon as it is issued.",
+    body: "Every invoice and receipt reaches your phone as soon as it is issued.",
+    Icon: MessageCircle,
   },
 ];
 
@@ -386,7 +313,7 @@ const HOW = [
   { title: "Apply online", body: "Tell us who you are and where the property is." },
   { title: "Site survey", body: "Our team visits and approves the connection." },
   { title: "Pay the fee", body: "Pay the installation fee by M-Pesa Paybill." },
-  { title: "Meter installed", body: "You get your account number and can sign in." },
+  { title: "Meter installed", body: "Water flows and you can sign in to your account." },
 ];
 
 /* ---------------- Page ---------------- */
@@ -400,105 +327,100 @@ export const Landing = function Landing() {
   const openTrack = () => setTrackOpen(true);
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh bg-bg font-body text-ink">
       <Navbar onTrack={openTrack} />
 
       <main>
-        <section className="relative overflow-hidden">
-          <div className="relative mx-auto grid max-w-[1280px] items-center gap-12 px-5 pb-14 pt-12 md:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-20 lg:pt-16">
-            <div>
-              <h1 className="anim-up font-display text-[2.2rem] font-bold leading-[1.04] tracking-tight text-foreground sm:text-[2.8rem] lg:text-[3.5rem]">
-                Water Connection Services <span className="text-primary">Made Simple</span>
-              </h1>
-              <p
-                className="anim-up mt-6 max-w-xl text-[17px] leading-relaxed text-muted-foreground"
-                style={{ "--i": 1 } as React.CSSProperties}
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:grid-cols-2 md:py-24">
+          <div>
+            <h1 className="anim-up font-head text-[2.5rem] font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl xl:text-6xl">
+              Water Connection Services <span className="whitespace-nowrap text-brand">Made Simple</span>
+            </h1>
+            <p
+              className="anim-up mt-6 max-w-md text-lg leading-relaxed text-mute"
+              style={{ "--i": 1 } as React.CSSProperties}
+            >
+              Apply for a new connection, follow every step from survey to meter installation, and manage your bills from your phone.
+            </p>
+            <div className="anim-up mt-9 flex flex-wrap gap-3" style={{ "--i": 2 } as React.CSSProperties}>
+              <button
+                type="button"
+                onClick={() => setApplyOpen(true)}
+                className="inline-flex min-h-[52px] items-center justify-center rounded-lg bg-brand px-7 font-semibold text-onbrand transition hover:opacity-90"
               >
-                Apply for a new connection, follow every step from survey to meter installation, and manage your bills from your phone.
-              </p>
-              <div
-                className="anim-up mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
-                style={{ "--i": 2 } as React.CSSProperties}
+                Apply for New Connection
+              </button>
+              <button
+                type="button"
+                onClick={openTrack}
+                className="inline-flex min-h-[52px] items-center justify-center rounded-lg border border-line bg-card px-7 font-semibold text-ink transition-colors hover:border-brand"
               >
-                <button
-                  type="button"
-                  onClick={() => setApplyOpen(true)}
-                  className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 text-[15px] font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-                >
-                  Apply for New Connection
-                </button>
-                <button
-                  type="button"
-                  onClick={openTrack}
-                  className="inline-flex h-12 items-center justify-center rounded-lg border bg-card px-6 text-[15px] font-semibold text-foreground transition-colors hover:bg-muted"
-                >
-                  Track Application
-                </button>
-              </div>
-              <p
-                className="anim-up mt-6 text-sm text-muted-foreground"
-                style={{ "--i": 3 } as React.CSSProperties}
-              >
-                Already a customer?{" "}
-                <Link to="/login" className="font-semibold text-primary hover:underline">
-                  Sign in with your phone or account number
-                </Link>
-              </p>
+                Track Application
+              </button>
             </div>
-            <div className="anim-right" style={{ "--i": 1 } as React.CSSProperties}>
-              <HeroPanel />
-            </div>
+            <p className="anim-up mt-6 text-sm text-mute" style={{ "--i": 3 } as React.CSSProperties}>
+              Already a customer?{" "}
+              <Link to="/login" className="font-semibold text-brand hover:underline">
+                Sign in with your phone or account number
+              </Link>
+            </p>
+          </div>
+          <div className="anim-right" style={{ "--i": 1 } as React.CSSProperties}>
+            <WaterTank />
           </div>
         </section>
 
-        <section id="pay-your-bill" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 md:px-8">
-          <Reveal>
-            <div className="grid divide-y rounded-xl border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              {FACTS.map((fact) => (
-                <div key={fact.title} className="p-6">
-                  <h2 className="font-display text-[17px] font-bold text-foreground">{fact.title}</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{fact.body}</p>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </section>
-
-        <section id="how-it-works" className="mx-auto max-w-[1280px] scroll-mt-24 px-5 pt-16 md:px-8 md:pt-20">
-          <Reveal>
-            <h2 className="font-display text-[1.75rem] font-bold tracking-tight text-foreground md:text-[2rem]">
-              How a new connection works
-            </h2>
-          </Reveal>
-          <Reveal stagger className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-            {HOW.map((step, i) => (
+        <section id="pay-your-bill" className="border-y border-line bg-card" aria-label="Why Mwandi Waters">
+          <Reveal className="mx-auto grid max-w-6xl divide-y divide-line px-5 md:grid-cols-3 md:divide-x md:divide-y-0">
+            {FACTS.map(({ title, body, Icon }, i) => (
               <div
-                key={step.title}
-                className="border-t-2 border-primary pt-4"
-                style={{ "--i": i } as React.CSSProperties}
+                key={title}
+                className={cn("flex gap-4 py-8", i === 0 && "md:pr-8", i === 1 && "md:px-8", i === 2 && "md:pl-8")}
               >
-                <p className="text-sm font-semibold text-primary">{i + 1}</p>
-                <h3 className="mt-1 font-display text-[17px] font-bold text-foreground">{step.title}</h3>
-                <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{step.body}</p>
+                <span className="grid size-11 flex-none place-items-center rounded-lg bg-soft text-brand">
+                  <Icon className="size-[22px]" strokeWidth={2} aria-hidden />
+                </span>
+                <div>
+                  <h2 className="font-head text-lg font-bold text-ink">{title}</h2>
+                  <p className="mt-1 text-mute">{body}</p>
+                </div>
               </div>
             ))}
           </Reveal>
         </section>
 
-        <section className="mt-16 bg-[#0b1b2e] py-14 md:mt-20">
-          <Reveal className="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 md:flex-row md:items-center md:justify-between md:px-8">
+        <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20">
+          <Reveal>
+            <h2 className="font-head text-3xl font-extrabold tracking-tight text-ink">
+              How a new connection works
+            </h2>
+          </Reveal>
+          <Reveal delay={1} className="relative mt-12">
+            <div aria-hidden className="absolute left-5 right-5 top-5 hidden h-px bg-line md:block" />
+            <ol className="relative grid gap-10 md:grid-cols-4 md:gap-6">
+              {HOW.map((step, i) => (
+                <li key={step.title} className="relative">
+                  <span className="relative grid size-10 place-items-center rounded-full bg-brand font-head font-extrabold text-onbrand ring-4 ring-bg">
+                    {i + 1}
+                  </span>
+                  <h3 className="mt-4 font-head text-lg font-bold text-ink">{step.title}</h3>
+                  <p className="mt-1 text-mute">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+        </section>
+
+        <section className="px-5 pb-20">
+          <Reveal className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-3xl bg-brand p-8 text-onbrand md:flex-row md:items-center md:p-12">
             <div>
-              <h2 className="font-display text-[1.75rem] font-bold tracking-tight text-white md:text-[2rem]">
-                Ready to get connected?
-              </h2>
-              <p className="mt-2 text-[15px] text-white/75">
-                Apply in a few minutes. We will keep you updated on WhatsApp.
-              </p>
+              <h2 className="font-head text-3xl font-extrabold tracking-tight">Ready to get connected?</h2>
+              <p className="mt-2 opacity-90">Apply in a few minutes. We will keep you updated on WhatsApp.</p>
             </div>
             <button
               type="button"
               onClick={() => setApplyOpen(true)}
-              className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-[#38bdf8] px-6 text-[15px] font-semibold text-[#062033] transition-colors hover:bg-[#7dd3fc]"
+              className="inline-flex min-h-[52px] shrink-0 items-center justify-center rounded-lg bg-card px-7 font-semibold text-ink transition hover:opacity-90"
             >
               Apply for New Connection
             </button>
@@ -506,8 +428,8 @@ export const Landing = function Landing() {
         </section>
       </main>
 
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-5 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between md:px-8">
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-mute">
           <span>Mwandi Waters. Clean &amp; Reliable Water Services.</span>
           <span>Serving Mwandi and surrounding estates.</span>
         </div>
