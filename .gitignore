@@ -20,7 +20,8 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # local databases
 *.db
-*.db.bak
+*.db.*
+*.bak
 
 # dotenv environment variable files
 .env
@@ -73,6 +74,7 @@ scripts/
 !packages/mobile/scripts/
 packages/mobile/scripts/*
 !packages/mobile/scripts/generate-ios-certs.py
+!packages/web/scripts/
 .vercel
 .env*
 packages/web/api/_bundle.mjs
