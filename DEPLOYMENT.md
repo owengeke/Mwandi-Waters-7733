@@ -72,8 +72,15 @@ bunx drizzle-kit migrate
 ```
 
 The migration files are `drizzle/0000_init.sql` through
-`drizzle/0002_dashing_punisher.sql`. Use `migrate`, not `push`: `push` fails on
+`drizzle/0005_ordinary_dagger.sql`. Use `migrate`, not `push`: `push` fails on
 the generated `invoices.amount_due_kes` column.
+
+Migrations `0003`, `0004` and `0005` also have guarded, per-migration scripts
+(`bun run db:migrate-hosted-0003` / `-0004` / `-0005`) that print baseline row
+counts, apply the migration and verify integrity — see
+`docs/hosted-migration.md`. Migration `0005` adds the client-onboarding schema
+(`audit_log`, `onboarding_tokens`, new `clients` / `installation_requests`
+columns) and **must be applied before the onboarding code is deployed**.
 
 ### 1c. Verify the hosted import
 
@@ -204,6 +211,9 @@ git push origin main
 | `WHATSAPP_ACCESS_TOKEN` | No | `<token>` | Only for WhatsApp OTP sign-in. |
 | `WHATSAPP_OTP_TEMPLATE` | No | `mwandi_otp` | Defaults to `mwandi_otp`. |
 | `WHATSAPP_OTP_TEMPLATE_LANG` | No | `en` | Defaults to `en`. |
+| `WHATSAPP_ONBOARDING_TEMPLATE` | No | — | Template for the "complete your details" link. Needs `WHATSAPP_PHONE_NUMBER_ID` / `WHATSAPP_ACCESS_TOKEN`. |
+| `WHATSAPP_WELCOME_TEMPLATE` | No | — | Welcome message sent after an account is created. |
+| `WHATSAPP_INVOICE_TEMPLATE` | No | — | Invoice notification template. |
 | `WHATSAPP_API_VERSION` | No | `v23.0` | Defaults to `v23.0`. |
 | `AT_USERNAME`, `AT_API_KEY`, `AT_SENDER_ID` | No | — | SMS fallback. |
 | `ALLOW_RESEED` | **No** | — | Never set this on Vercel. The seed is local-only anyway. |
