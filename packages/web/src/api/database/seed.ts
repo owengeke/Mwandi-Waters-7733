@@ -4,6 +4,7 @@
  *   bun run db:seed   (from packages/web)
  */
 import { call } from "@orpc/server";
+import { randomBytes } from "node:crypto";
 import { router } from "../index";
 import { db } from "./index";
 import { payments, invoices, clients, installationRequests, meterReadings, onboardingTokens, auditLog, user, session, account, verification } from "./schema";
@@ -12,7 +13,12 @@ import { auth } from "../auth";
 import { addDaysISO, roundReading } from "../lib/meter-readings";
 import { createOnboardingToken } from "../lib/onboarding";
 
-export const DEMO_PASSWORD = "Mwandi@2026";
+/**
+ * Password for the demo logins. There is no fixed literal in the repo: set
+ * `SEED_PASSWORD` to pin one (tests/automation), otherwise a random one is
+ * generated at seed time and printed once so you can sign in locally.
+ */
+const SEED_PASSWORD = process.env.SEED_PASSWORD?.trim() || randomBytes(12).toString("base64url");
 
 async function createLogin(u: { name: string; email: string; role: string; phoneNumber?: string; clientId?: number }) {
   const ctx = await auth.$context;
@@ -21,7 +27,7 @@ async function createLogin(u: { name: string; email: string; role: string; phone
     userId: created.id,
     providerId: "credential",
     accountId: created.id,
-    password: await ctx.password.hash(DEMO_PASSWORD),
+    password: await ctx.password.hash(SEED_PASSWORD),
   });
   return created;
 }
@@ -31,6 +37,11 @@ const ctx = { context: { headers: new Headers() } };
 const run = <T>(proc: any, input?: unknown): Promise<T> => call(proc, input, ctx as any);
 
 async function main() {
+  // Print the demo password once if it was generated (not env-provided)
+  if (!process.env.SEED_PASSWORD?.trim()) {
+    console.log(`Generated demo password: ${SEED_PASSWORD}`);
+    console.log("  (set SEED_PASSWORD in .env to pin a specific value)");
+  }
   // Destructive: the seed deletes every row. Never allow an accidental run
   // against a hosted or production database. A libsql:// / http(s):// URL, or
   // a production environment, always aborts — the demo data reaches a hosted
@@ -132,7 +143,7 @@ async function main() {
     await run(router.onboarding.saveStep, {
       token,
       step: 4,
-      data: { password: DEMO_PASSWORD },
+      data: { password: SEED_PASSWORD },
     });
 
     installed.push(((await run(router.installations.markInstalled, { id: r.id })) as any).client);

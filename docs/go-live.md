@@ -58,6 +58,13 @@ inside its rebuild, so it is briefly unavailable.
 
 ### 3b. Rotate operator passwords and remove demo data (before the site is public)
 
+> **Order note:** this step **does not depend on migration 0005** — it only touches
+> the `user`, `account`, `session` and `clients`/`installation_requests` tables,
+> all of which exist before 0005. You can (and should) run the rotation **before**
+> step 3 if you prefer, or even before step 2 against the pre-0005 copy. It just
+> needs `HOSTED_DATABASE_URL` / `HOSTED_DATABASE_AUTH_TOKEN` and
+> `CONFIRM_ROTATE_CREDENTIALS=yes`.
+
 ```powershell
 cd packages\web
 # Add NEW_PASSWORD=<strong-password> to the root .env, then:
