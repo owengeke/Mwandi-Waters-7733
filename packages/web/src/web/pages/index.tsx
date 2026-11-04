@@ -256,7 +256,9 @@ function ChartCard({ series }: { series: ReturnType<typeof buildSeries> }) {
                     <button
                       key={point.key}
                       type="button"
-                      aria-label={`${point.label}: billed ${formatKES(point.billed)}, collected ${formatKES(point.collected)}`}
+                      aria-label={`${point.label}: billed ${formatKES(point.billed)}, collected ${formatKES(
+                        point.collected,
+                      )}, difference ${formatKES(point.billed - point.collected)}`}
                       className="chart-col relative flex h-full flex-1 cursor-default items-end justify-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:gap-1.5"
                     >
                       <span
@@ -265,7 +267,7 @@ function ChartCard({ series }: { series: ReturnType<typeof buildSeries> }) {
                           height: `${(point.billed / top) * 100}%`,
                           minHeight: point.billed > 0 ? 2 : 0,
                           backgroundColor: BILLED_COLOR,
-                          "--i": i * 2,
+                          "--i": i * 2 + 8,
                         } as React.CSSProperties}
                       />
                       <span
@@ -274,11 +276,21 @@ function ChartCard({ series }: { series: ReturnType<typeof buildSeries> }) {
                           height: `${(point.collected / top) * 100}%`,
                           minHeight: point.collected > 0 ? 2 : 0,
                           backgroundColor: COLLECTED_COLOR,
-                          "--i": i * 2 + 1,
+                          "--i": i * 2 + 9,
                         } as React.CSSProperties}
                       />
-                      <span aria-hidden="true" className="chart-tip bottom-full mb-1 rounded-lg border bg-popover px-2.5 py-1.5 text-[11px] font-medium text-popover-foreground shadow-md">
-                        {point.label}: {formatKES(point.billed)} billed · {formatKES(point.collected)} collected
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "chart-tip bottom-full mb-1 w-max rounded-lg border bg-popover px-2.5 py-1.5 text-left text-[11px] font-medium leading-relaxed text-popover-foreground shadow-md",
+                          i === 0 && "chart-tip-start",
+                          i === series.length - 1 && "chart-tip-end",
+                        )}
+                      >
+                        <span className="block font-semibold">{point.label}</span>
+                        <span className="block">Billed {formatKES(point.billed)}</span>
+                        <span className="block">Collected {formatKES(point.collected)}</span>
+                        <span className="block">Difference {formatKES(point.billed - point.collected)}</span>
                       </span>
                     </button>
                   ))}
@@ -333,7 +345,11 @@ function AttentionRow({
               <AccountChip>{client.accountNumber}</AccountChip>
             </p>
             <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-destructive">
-              <span className="size-1.5 rounded-full bg-current" aria-hidden />
+              <span
+                className="pulse-dot size-1.5 rounded-full bg-current"
+                style={{ "--pulse-color": "currentColor", "--pulse-inset": "-4px" } as React.CSSProperties}
+                aria-hidden
+              />
               Overdue since {shortDate(invoice.dueDate)}
             </p>
           </div>
@@ -549,22 +565,22 @@ export default function Dashboard() {
                 You're all caught up. No overdue invoices or pending fees.
               </p>
             ) : (
-              attention.map((item) =>
-                item.kind === "overdue" ? (
-                  <AttentionRow
-                    key={`invoice-${item.row.invoice.id}`}
-                    overdue={item.row}
-                    phone={clientsById.get(item.row.client.id)?.phoneNumber}
-                  />
-                ) : (
-                  <AttentionRow
-                    key={`request-${item.row.id}`}
-                    fee={item.row}
-                    paying={markPaid.isPending && markPaid.variables?.id === item.row.id}
-                    onMarkPaid={(id) => markPaid.mutate({ id })}
-                  />
-                ),
-              )
+              attention.map((item, i) => (
+                <div key={item.kind === "overdue" ? `invoice-${item.row.invoice.id}` : `request-${item.row.id}`} className="slide-in-soft" style={{ "--i": i } as React.CSSProperties}>
+                  {item.kind === "overdue" ? (
+                    <AttentionRow
+                      overdue={item.row}
+                      phone={clientsById.get(item.row.client.id)?.phoneNumber}
+                    />
+                  ) : (
+                    <AttentionRow
+                      fee={item.row}
+                      paying={markPaid.isPending && markPaid.variables?.id === item.row.id}
+                      onMarkPaid={(id) => markPaid.mutate({ id })}
+                    />
+                  )}
+                </div>
+              ))
             )}
           </div>
         </section>
@@ -608,13 +624,15 @@ export default function Dashboard() {
                   </td>
                 </tr>
               ) : (
-                recent.map(({ invoice, client }) => (
+                recent.map(({ invoice, client }, i) => (
                   <tr
                     key={invoice.id}
                     className={cn(
                       "transition-colors hover:bg-muted/50",
+                      !q && "row-in",
                       flashIds.has(invoice.id) && "row-flash",
                     )}
+                    style={{ "--i": i } as React.CSSProperties}
                   >
                     <td className="whitespace-nowrap px-5 py-3.5 font-semibold text-foreground md:px-6">
                       {invoice.invoiceNumber}

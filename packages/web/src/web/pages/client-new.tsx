@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { CheckCircle2, Info, MessageCircle, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Info, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
 import { PageHeader } from "../components/page-header";
 import { Field, FormError, Input, PrimaryButton } from "../components/form";
 import { Segmented } from "../components/segmented";
@@ -585,7 +585,14 @@ export default function ClientNewPage() {
                 disabled={busy}
                 onClick={handleSaveDraft}
               >
-                {saveDraft.isPending ? "Saving..." : "Save as draft"}
+                {saveDraft.isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                    Saving…
+                  </>
+                ) : (
+                  "Save as draft"
+                )}
               </Button>
             </div>
 

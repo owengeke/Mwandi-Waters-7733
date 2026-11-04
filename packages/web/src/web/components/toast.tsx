@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, X } from "lucide-react";
+import { AlertCircle, Check, X } from "lucide-react";
 import { cn } from "../lib/utils";
 
 type ToastTone = "success" | "error";
@@ -73,13 +73,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={item.id}
             className={cn(
-              "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border bg-card p-3.5 shadow-lg",
-              "animate-in slide-in-from-bottom-2 fade-in duration-200",
+              "pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-xl border bg-card p-3.5 shadow-lg",
+              "animate-in slide-in-from-bottom-2 fade-in duration-200 motion-reduce:animate-none",
               item.tone === "success" ? "border-success/30" : "border-destructive/30",
             )}
           >
             {item.tone === "success" ? (
-              <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
+              <span
+                className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success/15 text-success"
+                aria-hidden
+              >
+                <Check className="check-draw size-3.5" strokeWidth={3} />
+              </span>
             ) : (
               <AlertCircle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden />
             )}
@@ -95,6 +100,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             >
               <X className="size-3.5" />
             </button>
+            <span
+              aria-hidden
+              className={cn(
+                "toast-countdown absolute inset-x-0 bottom-0 h-0.5",
+                item.tone === "success" ? "bg-success/70" : "bg-destructive/70",
+              )}
+            />
           </div>
         ))}
       </div>

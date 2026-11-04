@@ -294,7 +294,7 @@ button, [role="button"] {
 
 .rise {
   animation: fade-up var(--dur-enter) var(--ease-soft) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+  animation-delay: calc(var(--i, 0) * 70ms);
 }
 .anim-up {
   animation: fade-up 440ms var(--ease-soft) both;
@@ -335,9 +335,9 @@ button, [role="button"] {
 .pulse-dot::after {
   content: "";
   position: absolute;
-  inset: -5px;
+  inset: var(--pulse-inset, -5px);
   border-radius: 9999px;
-  border: 2px solid var(--primary);
+  border: 2px solid var(--pulse-color, var(--primary));
   opacity: 0;
   animation: pulse-ring 2.8s var(--ease-soft) infinite;
   pointer-events: none;
@@ -454,8 +454,45 @@ button, [role="button"] {
 /* A freshly issued invoice row briefly tints, then fades back. */
 .row-flash { animation: row-flash 1400ms var(--ease-soft) both; }
 
+/* A fresh invoice row rises in order after the table frame appears. */
+.row-in {
+  animation: fade-up 360ms var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 480ms);
+}
+
+/* Panels and alerts slide in from the right instead of straight up. */
+@keyframes slide-in-soft {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+.slide-in-soft {
+  animation: slide-in-soft 380ms var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 430ms);
+}
+
 /* Payment success tick. */
 .check-pop { animation: check-pop 420ms var(--ease-soft) both; }
+
+/* A check mark that draws itself once, used when a save succeeds. */
+@keyframes draw-check {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw-check 380ms var(--ease-soft) 60ms both;
+}
+
+/* Toast countdown: a hairline that drains over the 5.2s before dismissal. */
+@keyframes toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.toast-countdown {
+  transform-origin: left center;
+  animation: toast-countdown 5200ms linear forwards;
+}
 
 /* Scroll reveal for landing sections. */
 .reveal {
@@ -511,6 +548,24 @@ button, [role="button"] {
 .chart-col:focus-visible .chart-tip {
   opacity: 1;
   transform: translate(-50%, 0) scale(1);
+}
+/* Keep the first and last tooltips inside the card on narrow screens. */
+.chart-tip-start {
+  left: 0;
+  transform: translate(0, 6px) scale(0.98);
+}
+.chart-col:hover .chart-tip-start,
+.chart-col:focus-visible .chart-tip-start {
+  transform: translate(0, 0) scale(1);
+}
+.chart-tip-end {
+  left: auto;
+  right: 0;
+  transform: translate(0, 6px) scale(0.98);
+}
+.chart-col:hover .chart-tip-end,
+.chart-col:focus-visible .chart-tip-end {
+  transform: translate(0, 0) scale(1);
 }
 /* Chart columns are focusable only to reveal their tooltip. */
 .chart-col:not(:disabled):hover,
@@ -589,9 +644,12 @@ dialog[open]::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .rise, .anim-up, .anim-right, .anim-fade, .page-enter,
   .grow-bar, .tick, .line-draw, .status-fade, .row-flash,
-  .check-pop, .reveal-in {
+  .row-in, .slide-in-soft, .check-pop, .check-draw, .toast-countdown,
+  .reveal-in {
     animation: none !important;
   }
+  .check-draw { stroke-dasharray: none; stroke-dashoffset: 0; }
+  .toast-countdown { display: none; }
   .reveal { opacity: 1; transform: none; }
   .reveal-stagger > * { opacity: 1; transform: none; }
   .reveal-in.reveal-stagger > * { animation: none !important; }
@@ -614,5 +672,6 @@ dialog[open]::backdrop {
   .pulse-dot::after { animation: none; opacity: 0; }
   .skeleton::after { animation: none; opacity: 0; }
   .chart-tip { transition: none; }
+  .nav-slide::before { transition: none; }
   dialog, dialog::backdrop { transition: none; }
 }

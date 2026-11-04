@@ -73,8 +73,14 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 : "text-foreground/80 hover:text-foreground",
             )}
           >
-            <Icon className={cn("size-[18px] shrink-0", color)} aria-hidden />
-            <span className="truncate">{label}</span>
+            <Icon
+              className={cn(
+                "size-[18px] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0",
+                color,
+              )}
+              aria-hidden
+            />
+            <span className="truncate transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">{label}</span>
           </Link>
         );
       })}
