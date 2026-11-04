@@ -3,6 +3,7 @@ import { formatDate, formatKES, formatUnits } from "../../lib/format";
 import { cn } from "../../lib/utils";
 import { useMeterHistory } from "../../queries/usage";
 import { StatusBadge } from "../status-badge";
+import { Reveal } from "../reveal";
 import { EmptyState, Panel, Skeleton } from "./section";
 import type { MeterChartPoint, MeterHistoryReading } from "../../../api/lib/meter-readings";
 
@@ -53,14 +54,21 @@ function MeterChart({ chart }: { chart: MeterChartPoint[] }) {
   const summary = rows.map((p) => `${formatDate(p.readingDate)}: ${formatUnits(p.units)} units`).join("; ");
 
   return (
-    <figure className="m-0 mt-6">
-      <div className="overflow-x-auto pb-1" aria-hidden="true">
-        <div className="flex min-w-max items-end gap-2 sm:gap-3">
+    <figure className="chart-grow m-0 mt-6">
+      {/* Top padding keeps the hover tooltips inside the scroll box; the
+          matching negative margin leaves the bars where they were. */}
+      <div className="pointer-events-none -mt-[76px] overflow-x-auto pb-1 pt-[76px]">
+        <div className="pointer-events-auto flex min-w-max items-end gap-2 sm:gap-3">
           {rows.map((point, i) => {
             const height = Math.max(6, (point.units / max) * 100);
             const start = asDate(point.readingDate);
             return (
-              <div key={`${point.readingDate}-${point.readingValue}`} className="flex w-9 flex-col items-center sm:w-11">
+              <button
+                key={`${point.readingDate}-${point.readingValue}`}
+                type="button"
+                aria-label={`${formatDate(point.readingDate)}: ${formatUnits(point.units)} units used, meter read ${formatUnits(point.readingValue)}`}
+                className="chart-col relative flex w-9 cursor-default flex-col items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:w-11"
+              >
                 <span
                   className={cn(
                     "mb-1.5 h-4 whitespace-nowrap text-[10px] font-semibold tabular-nums",
@@ -84,7 +92,19 @@ function MeterChart({ chart }: { chart: MeterChartPoint[] }) {
                 <span className="text-[9px] uppercase tracking-wide text-muted-foreground">
                   {monthShort.format(start)}
                 </span>
-              </div>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "chart-tip bottom-full mb-1 w-max rounded-lg border bg-popover px-2.5 py-1.5 text-left text-[11px] font-medium leading-relaxed text-popover-foreground shadow-md",
+                    i <= 1 && "chart-tip-start",
+                    i >= rows.length - 2 && "chart-tip-end",
+                  )}
+                >
+                  <span className="block font-semibold">{formatDate(point.readingDate)}</span>
+                  <span className="block">{formatUnits(point.units)} units used</span>
+                  <span className="block text-muted-foreground">Read {formatUnits(point.readingValue)}</span>
+                </span>
+              </button>
             );
           })}
         </div>
@@ -205,7 +225,11 @@ export function MeterReadingsCard() {
               <LatestCard reading={latest} />
             </div>
           )}
-          {chart.length > 0 && <MeterChart chart={chart} />}
+          {chart.length > 0 && (
+            <Reveal>
+              <MeterChart chart={chart} />
+            </Reveal>
+          )}
           <ReadingsTable readings={readings} />
         </>
       )}

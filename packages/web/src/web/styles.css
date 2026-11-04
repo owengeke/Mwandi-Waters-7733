@@ -454,6 +454,16 @@ button, [role="button"] {
 /* A freshly issued invoice row briefly tints, then fades back. */
 .row-flash { animation: row-flash 1400ms var(--ease-soft) both; }
 
+/* Meter usage bars stay flat until their card scrolls into view, then grow. */
+.chart-grow .grow-bar {
+  animation: none;
+  transform: scaleY(0);
+}
+.reveal-in .chart-grow .grow-bar {
+  animation: grow-bar 520ms var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
 /* A fresh invoice row rises in order after the table frame appears. */
 .row-in {
   animation: fade-up 360ms var(--ease-soft) both;
@@ -472,6 +482,24 @@ button, [role="button"] {
 
 /* Payment success tick. */
 .check-pop { animation: check-pop 420ms var(--ease-soft) both; }
+
+/* A soft attention pulse for overdue badges. */
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+.pulse-soft { animation: pulse-soft 2600ms var(--ease-soft) infinite; }
+
+/* A short, gentle side-to-side shake when an M-Pesa payment fails. */
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-5px); }
+  30% { transform: translateX(4px); }
+  45% { transform: translateX(-3px); }
+  60% { transform: translateX(2px); }
+  75% { transform: translateX(-1px); }
+}
+.shake { animation: shake-x 460ms var(--ease-soft) both; }
 
 /* A check mark that draws itself once, used when a save succeeds. */
 @keyframes draw-check {
@@ -645,11 +673,12 @@ dialog[open]::backdrop {
   .rise, .anim-up, .anim-right, .anim-fade, .page-enter,
   .grow-bar, .tick, .line-draw, .status-fade, .row-flash,
   .row-in, .slide-in-soft, .check-pop, .check-draw, .toast-countdown,
-  .reveal-in {
+  .pulse-soft, .shake, .reveal-in {
     animation: none !important;
   }
   .check-draw { stroke-dasharray: none; stroke-dashoffset: 0; }
   .toast-countdown { display: none; }
+  .chart-grow .grow-bar { transform: none; }
   .reveal { opacity: 1; transform: none; }
   .reveal-stagger > * { opacity: 1; transform: none; }
   .reveal-in.reveal-stagger > * { animation: none !important; }
