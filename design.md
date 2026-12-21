@@ -4,30 +4,37 @@ Water utility management platform for Kenya (KES). Web-first operator console (d
 
 ## Brand & Colors
 
-CSS variables in `packages/web/src/web/styles.css`. Theme is class-based (`.dark` on `<html>`), persisted in `localStorage["mw-theme"]` (`light` | `dark` | `system`), applied pre-paint by an inline script in `index.html`.
+CSS variables in `packages/web/src/web/styles.css`. Theme is class-based (`.dark` on `<html>`), persisted in `localStorage["mw-theme"]` (`light` | `dark` | `system`), applied pre-paint by an inline script in `index.html`. The system setting is the default until someone uses the navbar Sun/Moon toggle.
+
+**Canonical tokens** (public site and consoles share them; the older semantic names below are aliases of these):
+
+| Token | Tailwind | Light | Dark | Use |
+|-------|----------|-------|------|-----|
+| `--bg` | `bg-bg` | #FAFCFF | #0B132B | Page background |
+| `--card` | `bg-card` | #FFFFFF | #1E293B | Cards, tables, sidebar |
+| `--line` | `border-line` | #E2E8F0 | #334155 | Hairlines |
+| `--ink` | `text-ink` | #0F172A | #F8FAFC | Body text |
+| `--mute` | `text-mute` | #475569 | #94A3B8 | Secondary text, labels |
+| `--brand` | `bg-brand` / `text-brand` | #0077B6 | #38BDF8 | Buttons, active nav, links, focus ring |
+| `--onbrand` | `text-onbrand` | #FFFFFF | #0B132B | Text on brand |
+| `--soft` | `bg-soft` | #EAF5FC | rgba(56,189,248,.1) | Soft brand fills |
+
+Legacy aliases kept for the console: `background`, `foreground`, `primary`, `primary-foreground`, `border`, `muted-foreground`, `sidebar-*`. All resolve through the canonical tokens, so there is one palette to change.
 
 | Token | Light | Dark | Use |
 |-------|-------|------|-----|
-| background | #FAFCFF | #0B132B | Page background |
-| card | #FFFFFF | #1E293B | Cards, tables, sidebar |
-| foreground | #0B1B2E | #E6EEF7 | Body text |
-| primary | #0077B6 | #3BA4E0 | Buttons, active nav, links, focus ring |
-| primary-foreground | #FFFFFF | #06101F | Text on primary |
-| muted | #EEF4FA | #16213A | Table headers, subtle fills |
-| muted-foreground | #5B6B7F | #94A3B8 | Secondary text, labels |
-| border | #DCE6F0 | #2A3A52 | Hairlines |
 | success | #12805C | #34D399 | PAID, ACTIVE, INSTALLED |
 | warning | #B45309 | #FBBF24 | PARTIALLY_PAID, PENDING_*, SUSPENDED |
 | destructive | #C62828 | #F87171 | OVERDUE, REJECTED, DISCONNECTED |
 
-Dark primary is lifted from #0077B6 for WCAG contrast on #1E293B.
+Dark brand is lifted to #38BDF8 for WCAG contrast on #1E293B. Every ink/brand/surface pairing used in the UI is at least 4.5:1 (checked in light and dark).
 
 ## Typography
 
 | Role | Font | Notes |
 |------|------|-------|
-| Display / headlines | **Figtree** 600–800 | `font-display`. Tight tracking (-0.02em) on large sizes |
-| Body / inputs / tables | **Open Sans** 400–600 | `font-sans` (default) |
+| Display / headlines | **Figtree** 600–800 | `font-head` (alias `font-display`). Tight tracking (-0.02em) on large sizes |
+| Body / inputs / tables | **Open Sans** 400–600 | `font-body` (`font-sans`, default) |
 | Identifiers | **IBM Plex Mono** 500 | `font-mono` — ACC-XXXX, MTR-XXXX, REQ-XXXX, INV-XXXXX, M-Pesa receipts (QX891234AB). Use the `<Code>` component |
 
 Money: always `KES 1,234.50` via `formatKES()` (en-KE locale, 2 dp), tabular numerals (`tabular-nums`), right-aligned in tables.

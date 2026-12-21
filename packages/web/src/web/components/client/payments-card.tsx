@@ -48,7 +48,7 @@ export function PaymentsCard({
   const invoiceNumber = (id: number | null) => invoices.find((invoice) => invoice.id === id)?.invoiceNumber;
 
   return (
-    <Panel>
+    <Panel className="rise">
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead>
@@ -62,8 +62,12 @@ export function PaymentsCard({
             </tr>
           </thead>
           <tbody className="divide-y">
-            {payments.map((payment) => (
-              <tr key={payment.id} className="transition-colors hover:bg-accent/30">
+            {payments.map((payment, i) => (
+              <tr
+                key={payment.id}
+                className="row-in transition-colors hover:bg-accent/30"
+                style={{ "--i": i } as React.CSSProperties}
+              >
                 <td className="px-5 py-3.5">
                   <span className="font-mono text-xs font-semibold">{payment.mpesaReceiptNumber ?? `PMT-${payment.id}`}</span>
                 </td>
@@ -88,8 +92,8 @@ export function PaymentsCard({
       </div>
 
       <ul className="divide-y md:hidden">
-        {payments.map((payment) => (
-          <li key={payment.id} className="p-4">
+        {payments.map((payment, i) => (
+          <li key={payment.id} className="row-in p-4" style={{ "--i": i } as React.CSSProperties}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-mono text-xs font-semibold">{payment.mpesaReceiptNumber ?? `PMT-${payment.id}`}</p>

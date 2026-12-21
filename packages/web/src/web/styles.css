@@ -7,11 +7,25 @@
   --font-display: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Open Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Canonical names used by the public site: font-head for headings, font-body for copy. */
+  --font-head: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Open Sans", ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Public-site colour tokens. Every one resolves through a CSS variable, so
+     switching .dark on <html> re-points the whole palette in one step. */
+  --color-bg: var(--bg);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-brand: var(--brand);
+  --color-onbrand: var(--onbrand);
+  --color-soft: var(--soft);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -49,101 +63,122 @@
 
 :root {
   --radius: 0.625rem;
-  --background: #fafcff;
-  --foreground: #0b1b2e;
+
+  /* ---- Canonical palette (light) ---- */
+  --bg: #fafcff;
   --card: #ffffff;
-  --card-foreground: #0b1b2e;
-  --popover: #ffffff;
-  --popover-foreground: #0b1b2e;
-  --primary: #0077b6;
-  --primary-foreground: #ffffff;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --mute: #475569;
+  --brand: #0077b6;
+  --onbrand: #ffffff;
+  --soft: #eaf5fc;
+
+  /* ---- Legacy semantic aliases (keep the rest of the app on one palette) ---- */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--onbrand);
   --secondary: #eef4fa;
-  --secondary-foreground: #0b1b2e;
+  --secondary-foreground: var(--ink);
   --muted: #eef4fa;
-  --muted-foreground: #5b6b7f;
+  --muted-foreground: var(--mute);
   --accent: #e3f2fb;
   --accent-foreground: #005a8a;
   --destructive: #c62828;
   --success: #12805c;
   --warning: #b45309;
-  --border: #dce6f0;
+  --border: var(--line);
   --input: #cfdbe7;
-  --ring: #0077b6;
+  --ring: var(--brand);
   --chart-1: #0077b6;
   --chart-2: #00a6c8;
   --chart-3: #12805c;
   --chart-4: #b45309;
   --chart-5: #5b6b7f;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #0b1b2e;
-  --sidebar-primary: #0077b6;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--onbrand);
   --sidebar-accent: #e3f2fb;
   --sidebar-accent-foreground: #005a8a;
-  --sidebar-border: #dce6f0;
-  --sidebar-ring: #0077b6;
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--brand);
   --contour: rgba(0, 119, 182, 0.06);
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-enter: 420ms;
 }
 
 .dark {
-  --background: #0b132b;
-  --foreground: #e6eef7;
+  /* ---- Canonical palette (dark) ---- */
+  --bg: #0b132b;
   --card: #1e293b;
-  --card-foreground: #e6eef7;
-  --popover: #1e293b;
-  --popover-foreground: #e6eef7;
-  --primary: #3ba4e0;
-  --primary-foreground: #06101f;
+  --line: #334155;
+  --ink: #f8fafc;
+  --mute: #94a3b8;
+  --brand: #38bdf8;
+  --onbrand: #0b132b;
+  --soft: rgba(56, 189, 248, 0.1);
+
+  /* ---- Legacy semantic aliases ---- */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--onbrand);
   --secondary: #16213a;
-  --secondary-foreground: #e6eef7;
+  --secondary-foreground: var(--ink);
   --muted: #16213a;
-  --muted-foreground: #94a3b8;
+  --muted-foreground: var(--mute);
   --accent: #173252;
   --accent-foreground: #9fd4f3;
   --destructive: #f87171;
   --success: #34d399;
   --warning: #fbbf24;
-  --border: #2a3a52;
+  --border: var(--line);
   --input: #334763;
-  --ring: #3ba4e0;
-  --chart-1: #3ba4e0;
+  --ring: var(--brand);
+  --chart-1: #38bdf8;
   --chart-2: #22d3ee;
   --chart-3: #34d399;
   --chart-4: #fbbf24;
   --chart-5: #94a3b8;
   --sidebar: #111b33;
-  --sidebar-foreground: #e6eef7;
-  --sidebar-primary: #3ba4e0;
-  --sidebar-primary-foreground: #06101f;
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--onbrand);
   --sidebar-accent: #173252;
   --sidebar-accent-foreground: #9fd4f3;
-  --sidebar-border: #22314a;
-  --sidebar-ring: #3ba4e0;
-  --contour: rgba(59, 164, 224, 0.05);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--brand);
+  --contour: rgba(56, 189, 248, 0.05);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-line outline-ring/50;
   }
   html {
     -webkit-font-smoothing: antialiased;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-bg text-ink font-body;
     background-image:
       repeating-radial-gradient(circle at 100% 0%, transparent 0 38px, var(--contour) 38px 39px),
       none;
     background-attachment: fixed;
   }
   h1, h2, h3, h4 {
-    @apply font-display;
+    @apply font-head;
     letter-spacing: -0.02em;
   }
   input, select, textarea, button {
-    @apply font-sans;
+    @apply font-body;
   }
   /* Smooth focus ring on form controls. */
   input, select, textarea {
@@ -152,11 +187,19 @@
       border-color 200ms var(--ease-soft),
       background-color 200ms var(--ease-soft);
   }
+  /* Fallback focus ring: every interactive element stays visible on keyboard. */
+  a:focus-visible,
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
   /* Gentle press/hover feedback on buttons (transform only, no layout shift). */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     button:not(:disabled):hover,
     [role="button"]:not([aria-disabled="true"]):hover {
-      transform: translateY(-1px);
+      transform: translateY(-2px);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -251,15 +294,15 @@ button, [role="button"] {
 
 .rise {
   animation: fade-up var(--dur-enter) var(--ease-soft) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+  animation-delay: calc(var(--i, 0) * 70ms);
 }
 .anim-up {
   animation: fade-up 440ms var(--ease-soft) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation-delay: calc(var(--i, 0) * var(--anim-step, 70ms));
 }
 .anim-right {
   animation: slide-in-right 520ms var(--ease-soft) both;
-  animation-delay: calc(var(--i, 0) * 70ms);
+  animation-delay: calc(var(--i, 0) * var(--anim-step, 70ms));
 }
 .anim-fade {
   animation: fade-in 420ms var(--ease-soft) both;
@@ -292,9 +335,9 @@ button, [role="button"] {
 .pulse-dot::after {
   content: "";
   position: absolute;
-  inset: -5px;
+  inset: var(--pulse-inset, -5px);
   border-radius: 9999px;
-  border: 2px solid var(--primary);
+  border: 2px solid var(--pulse-color, var(--primary));
   opacity: 0;
   animation: pulse-ring 2.8s var(--ease-soft) infinite;
   pointer-events: none;
@@ -307,14 +350,177 @@ button, [role="button"] {
 .ripple-2 { animation-delay: 3s; }
 .ripple-3 { animation-delay: 6s; }
 
+/* ---------------------------------------------------------------------------
+   Animated water tank (public home page)
+   Every loop is transform/opacity only. WaterTank adds `.tank-paused` when the
+   tank scrolls out of view or the tab is hidden, which freezes the loops
+   without losing their progress.
+--------------------------------------------------------------------------- */
+
+/* Gentle 3D sway: about 6 degrees, side to side. */
+@keyframes tank-sway {
+  0%, 100% { transform: perspective(900px) rotateY(-3deg) rotateX(0.5deg); }
+  50% { transform: perspective(900px) rotateY(3deg) rotateX(-0.5deg); }
+}
+/* The water surface rises and falls inside the glass. */
+@keyframes tank-level {
+  0%, 100% { transform: translateY(4px); }
+  50% { transform: translateY(-6px); }
+}
+/* Two crests drift at different speeds and directions. */
+@keyframes tank-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-180px); }
+}
+@keyframes tank-wave-reverse {
+  from { transform: translateX(-180px); }
+  to { transform: translateX(0); }
+}
+@keyframes tank-bubble {
+  0% { transform: translateY(8px); opacity: 0; }
+  15% { opacity: 0.85; }
+  75% { opacity: 0.55; }
+  100% { transform: translateY(-72px); opacity: 0; }
+}
+@keyframes tank-drip {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(22px); opacity: 0; }
+}
+@keyframes tank-ripple {
+  0% { transform: scale(0.4); opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes tank-float {
+  0%, 100% { transform: translateY(-3px); }
+  50% { transform: translateY(3px); }
+}
+
+.tank-sway {
+  animation: tank-sway 11s ease-in-out infinite;
+  transform-origin: 50% 60%;
+  backface-visibility: hidden;
+}
+.tank-level { animation: tank-level 7s ease-in-out infinite; }
+.tank-wave-a { animation: tank-wave 14s linear infinite; }
+.tank-wave-b { animation: tank-wave-reverse 19s linear infinite; }
+.tank-bubble {
+  animation: tank-bubble 5.5s ease-in infinite;
+  animation-delay: calc(var(--i, 0) * 1.7s);
+}
+.tank-drip { animation: tank-drip 2.6s ease-in infinite; }
+.tank-ripple-a,
+.tank-ripple-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tank-ripple 2.6s ease-out infinite;
+}
+.tank-ripple-b { animation-delay: 1.3s; }
+.tank-float { animation: tank-float 4.5s ease-in-out infinite; }
+
+.tank-paused,
+.tank-paused * {
+  animation-play-state: paused !important;
+}
+
+/* The thin line between the four steps draws from left to right. */
+@keyframes draw-line-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.line-draw-x {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.reveal-in .line-draw-x {
+  animation: draw-line-x 760ms var(--ease-soft) both;
+  animation-delay: 140ms;
+}
+
+/* The four numbered steps rise one after another once the block is in view. */
+.reveal-steps > li {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.reveal-in .reveal-steps > li {
+  animation: fade-up 420ms var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
 /* Fade a status badge in when its status changes. */
 .status-fade { animation: status-fade 200ms var(--ease-soft) both; }
 
 /* A freshly issued invoice row briefly tints, then fades back. */
 .row-flash { animation: row-flash 1400ms var(--ease-soft) both; }
 
+/* Meter usage bars stay flat until their card scrolls into view, then grow. */
+.chart-grow .grow-bar {
+  animation: none;
+  transform: scaleY(0);
+}
+.reveal-in .chart-grow .grow-bar {
+  animation: grow-bar 520ms var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* A fresh invoice row rises in order after the table frame appears. */
+.row-in {
+  animation: fade-up 360ms var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 480ms);
+}
+
+/* Panels and alerts slide in from the right instead of straight up. */
+@keyframes slide-in-soft {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+.slide-in-soft {
+  animation: slide-in-soft 380ms var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 430ms);
+}
+
 /* Payment success tick. */
 .check-pop { animation: check-pop 420ms var(--ease-soft) both; }
+
+/* A soft attention pulse for overdue badges. */
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+.pulse-soft { animation: pulse-soft 2600ms var(--ease-soft) infinite; }
+
+/* A short, gentle side-to-side shake when an M-Pesa payment fails. */
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-5px); }
+  30% { transform: translateX(4px); }
+  45% { transform: translateX(-3px); }
+  60% { transform: translateX(2px); }
+  75% { transform: translateX(-1px); }
+}
+.shake { animation: shake-x 460ms var(--ease-soft) both; }
+
+/* A check mark that draws itself once, used when a save succeeds. */
+@keyframes draw-check {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.check-draw {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw-check 380ms var(--ease-soft) 60ms both;
+}
+
+/* Toast countdown: a hairline that drains over the 5.2s before dismissal. */
+@keyframes toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+.toast-countdown {
+  transform-origin: left center;
+  animation: toast-countdown 5200ms linear forwards;
+}
 
 /* Scroll reveal for landing sections. */
 .reveal {
@@ -370,6 +576,24 @@ button, [role="button"] {
 .chart-col:focus-visible .chart-tip {
   opacity: 1;
   transform: translate(-50%, 0) scale(1);
+}
+/* Keep the first and last tooltips inside the card on narrow screens. */
+.chart-tip-start {
+  left: 0;
+  transform: translate(0, 6px) scale(0.98);
+}
+.chart-col:hover .chart-tip-start,
+.chart-col:focus-visible .chart-tip-start {
+  transform: translate(0, 0) scale(1);
+}
+.chart-tip-end {
+  left: auto;
+  right: 0;
+  transform: translate(0, 6px) scale(0.98);
+}
+.chart-col:hover .chart-tip-end,
+.chart-col:focus-visible .chart-tip-end {
+  transform: translate(0, 0) scale(1);
 }
 /* Chart columns are focusable only to reveal their tooltip. */
 .chart-col:not(:disabled):hover,
@@ -448,15 +672,35 @@ dialog[open]::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .rise, .anim-up, .anim-right, .anim-fade, .page-enter,
   .grow-bar, .tick, .line-draw, .status-fade, .row-flash,
-  .check-pop, .reveal-in {
+  .row-in, .slide-in-soft, .check-pop, .check-draw, .toast-countdown,
+  .pulse-soft, .shake, .reveal-in {
     animation: none !important;
   }
+  .check-draw { stroke-dasharray: none; stroke-dashoffset: 0; }
+  .toast-countdown { display: none; }
+  .chart-grow .grow-bar { transform: none; }
   .reveal { opacity: 1; transform: none; }
   .reveal-stagger > * { opacity: 1; transform: none; }
   .reveal-in.reveal-stagger > * { animation: none !important; }
+  .reveal-steps > li { opacity: 1; transform: none; }
+  .reveal-in .reveal-steps > li { animation: none !important; }
+  .line-draw-x { transform: none; }
+  .reveal-in .line-draw-x { animation: none !important; }
+  .tank-sway,
+  .tank-level,
+  .tank-wave-a,
+  .tank-wave-b,
+  .tank-bubble,
+  .tank-drip,
+  .tank-ripple-a,
+  .tank-ripple-b,
+  .tank-float {
+    animation: none !important;
+  }
   .ripple { animation: none; }
   .pulse-dot::after { animation: none; opacity: 0; }
   .skeleton::after { animation: none; opacity: 0; }
   .chart-tip { transition: none; }
+  .nav-slide::before { transition: none; }
   dialog, dialog::backdrop { transition: none; }
 }

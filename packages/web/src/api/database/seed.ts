@@ -4,6 +4,7 @@
  *   bun run db:seed   (from packages/web)
  */
 import { call } from "@orpc/server";
+import { randomBytes } from "node:crypto";
 import { router } from "../index";
 import { db } from "./index";
 import { payments, invoices, clients, installationRequests, meterReadings, onboardingTokens, auditLog, user, session, account, verification } from "./schema";
@@ -12,7 +13,12 @@ import { auth } from "../auth";
 import { addDaysISO, roundReading } from "../lib/meter-readings";
 import { createOnboardingToken } from "../lib/onboarding";
 
-export const DEMO_PASSWORD = "Mwandi@2026";
+/**
+ * Password for the demo logins. There is no fixed literal in the repo: set
+ * `SEED_PASSWORD` to pin one (tests/automation), otherwise a random one is
+ * generated at seed time and printed once so you can sign in locally.
+ */
+const SEED_PASSWORD = process.env.SEED_PASSWORD?.trim() || randomBytes(12).toString("base64url");
 
 async function createLogin(u: { name: string; email: string; role: string; phoneNumber?: string; clientId?: number }) {
   const ctx = await auth.$context;
@@ -21,7 +27,7 @@ async function createLogin(u: { name: string; email: string; role: string; phone
     userId: created.id,
     providerId: "credential",
     accountId: created.id,
-    password: await ctx.password.hash(DEMO_PASSWORD),
+    password: await ctx.password.hash(SEED_PASSWORD),
   });
   return created;
 }
@@ -31,14 +37,26 @@ const ctx = { context: { headers: new Headers() } };
 const run = <T>(proc: any, input?: unknown): Promise<T> => call(proc, input, ctx as any);
 
 async function main() {
+  // Print the demo password once if it was generated (not env-provided)
+  if (!process.env.SEED_PASSWORD?.trim()) {
+    console.log(`Generated demo password: ${SEED_PASSWORD}`);
+    console.log("  (set SEED_PASSWORD in .env to pin a specific value)");
+  }
   // Destructive: the seed deletes every row. Never allow an accidental run
-  // against a hosted or production database.
+  // against a hosted or production database. A libsql:// / http(s):// URL, or
+  // a production environment, always aborts — the demo data reaches a hosted
+  // database only through an explicit `--from-file` import, never this script.
   const databaseUrl = process.env.DATABASE_URL ?? "";
-  if (!databaseUrl.startsWith("file:")) {
+  const hosted = !databaseUrl.startsWith("file:");
+  const production = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
+  if (hosted || production) {
     console.error(
       "Refusing to seed a non-local database.\n" +
-        "The demo seed only runs against a local SQLite file (DATABASE_URL=file:local.db).\n" +
-        "Hosted databases must be migrated and loaded, never reseeded.",
+        `  DATABASE_URL=${hosted ? databaseUrl.replace(/:\/\/.*/, "://<redacted>") : "(local file)"}\n` +
+        `  NODE_ENV=${process.env.NODE_ENV ?? "(unset)"}${process.env.VERCEL ? " VERCEL=set" : ""}\n` +
+        "The demo seed only runs against a local SQLite file (DATABASE_URL=file:local.db)\n" +
+        "with NODE_ENV not set to production. Hosted databases are migrated (0000-0005)\n" +
+        "and, if needed, cleaned with `bun run db:purge-demo`; never reseeded.",
     );
     process.exit(1);
   }
@@ -125,7 +143,7 @@ async function main() {
     await run(router.onboarding.saveStep, {
       token,
       step: 4,
-      data: { password: DEMO_PASSWORD },
+      data: { password: SEED_PASSWORD },
     });
 
     installed.push(((await run(router.installations.markInstalled, { id: r.id })) as any).client);

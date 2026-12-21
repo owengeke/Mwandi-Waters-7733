@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, CheckCircle2, Clock3, Loader2, Smartphone } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2, Clock3, Loader2, Smartphone } from "lucide-react";
 import type { Client, Invoice } from "../../../api/database/schema";
 import { outstandingKes, roundedStkAmount, usePayMpesa, usePaymentStatus } from "../../queries/account";
 import { formatDate, formatKES, formatPhone, formatUnits } from "../../lib/format";
@@ -186,7 +186,7 @@ export function PaymentDialog({
       {step === "success" && result ? (
         <div className="text-center">
           <span className="check-pop mx-auto flex size-14 items-center justify-center rounded-full bg-success/10 text-success">
-            <CheckCircle2 className="size-7" />
+            <Check className="check-draw size-7" strokeWidth={3} aria-hidden />
           </span>
           <p className="mt-4 font-display text-3xl font-bold tracking-tight tabular-nums">{formatKES(result.amountKes)}</p>
           <p className="mt-1 text-sm text-muted-foreground">was received from {formatPhone(client?.phoneNumber ?? phone)}.</p>
@@ -229,7 +229,15 @@ export function PaymentDialog({
       ) : step === "waiting" ? (
         <div className="py-4 text-center">
           <span className="relative mx-auto flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <span className="absolute inset-0 rounded-full bg-primary/15 motion-safe:animate-ping" aria-hidden />
+            <span
+              className="absolute inset-0 rounded-full border-2 border-primary/30 motion-safe:animate-ping"
+              aria-hidden
+            />
+            <span
+              className="absolute inset-0 rounded-full border-2 border-primary/25 motion-safe:animate-ping"
+              style={{ animationDelay: "900ms" }}
+              aria-hidden
+            />
             <Loader2 className="relative size-7 animate-spin" />
           </span>
           <h3 className="mt-4 text-base font-bold">Check your phone</h3>
@@ -251,7 +259,7 @@ export function PaymentDialog({
         </div>
       ) : step === "failed" ? (
         <div className="py-3 text-center">
-          <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+          <span className="shake mx-auto flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
             <AlertTriangle className="size-7" />
           </span>
           <h3 className="mt-4 text-base font-bold">Payment not completed</h3>

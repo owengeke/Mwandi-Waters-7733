@@ -61,7 +61,7 @@ export function BillsCard({
   }
 
   return (
-    <Panel>
+    <Panel className="rise">
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
           <thead>
@@ -76,8 +76,12 @@ export function BillsCard({
             </tr>
           </thead>
           <tbody className="divide-y">
-            {invoices.map((invoice) => (
-              <tr key={invoice.id} className="transition-colors hover:bg-accent/30">
+            {invoices.map((invoice, i) => (
+              <tr
+                key={invoice.id}
+                className="row-in transition-colors hover:bg-accent/30"
+                style={{ "--i": i } as React.CSSProperties}
+              >
                 <td className="px-5 py-3.5">
                   <p className="font-mono text-xs font-semibold">{invoice.invoiceNumber}</p>
                   <p className="mt-0.5 whitespace-nowrap text-[11px] text-muted-foreground">
@@ -93,7 +97,7 @@ export function BillsCard({
                 </td>
                 <td className="whitespace-nowrap px-3 py-3.5 text-muted-foreground">{formatDate(invoice.dueDate)}</td>
                 <td className="px-3 py-3.5">
-                  <StatusBadge status={invoice.status} />
+                  <StatusBadge status={invoice.status} className={invoice.status === "OVERDUE" ? "pulse-soft" : undefined} />
                 </td>
                 <td className="px-5 py-3.5 text-right">
                   <PayButton invoice={invoice} onPay={onPay} />
@@ -105,8 +109,8 @@ export function BillsCard({
       </div>
 
       <ul className="divide-y md:hidden">
-        {invoices.map((invoice) => (
-          <li key={invoice.id} className="p-4">
+        {invoices.map((invoice, i) => (
+          <li key={invoice.id} className="row-in p-4" style={{ "--i": i } as React.CSSProperties}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="font-mono text-xs font-semibold">{invoice.invoiceNumber}</p>
@@ -114,7 +118,7 @@ export function BillsCard({
                   {formatDate(invoice.billingPeriodStart)} – {formatDate(invoice.billingPeriodEnd)}
                 </p>
               </div>
-              <StatusBadge status={invoice.status} />
+              <StatusBadge status={invoice.status} className={invoice.status === "OVERDUE" ? "pulse-soft" : undefined} />
             </div>
             <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
               <div>

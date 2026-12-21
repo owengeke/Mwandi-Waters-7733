@@ -298,3 +298,116 @@ Because the backfill uses `INSERT OR IGNORE` with a unique
 `invoices_client_period_idx` is ever lost, recreate it with
 `CREATE INDEX invoices_client_period_idx ON invoices (client_id, billing_period_start);`
 (non-unique).
+
+---
+
+# Hosted Database Migration (0005) — Client Onboarding
+
+Migration 0005 adds the client-onboarding schema. It is **additive and backward
+compatible**: it only creates tables and adds nullable columns, so the old
+(pre-onboarding) code keeps working against the migrated schema. You can migrate
+first and deploy afterwards with no downtime beyond the few seconds the `clients`
+table is dropped and renamed inside its rebuild — run it in a low-traffic window.
+
+**Status: NOT yet applied to production. Apply it before deploying the onboarding code.**
+
+**What it does**
+
+1. `CREATE TABLE audit_log` (+ 3 indexes).
+2. `CREATE TABLE onboarding_tokens` (+ a unique index and 2 indexes).
+3. Rebuild `clients` with `email`, `property_type`, `occupant_type`, `estate`,
+   `plot_or_house_no`, `landmark`, `landlord_phone`, `created_via`; the status
+   CHECK is widened to allow `DRAFT`. Every id, account number, meter number and
+   balance is copied unchanged, so invoices, payments, meter readings and client
+   logins stay linked.
+4. `ALTER TABLE installation_requests` to add `email`, `property_type`,
+   `occupant_type`, `estate`, `plot_or_house_no`, `landmark`, `landlord_phone`,
+   `whatsapp_consent_at`, `details_completed_at`, `password_hash`.
+
+The Better Auth tables (`user`, `session`, `account`, `verification`) are **not**
+touched, so every existing login keeps working.
+
+## (i) Back up / copy the hosted database
+
+Either clone the database in Turso, or export a read-only snapshot to a file:
+
+```bash
+# Option A — a full Turso copy you can migrate first
+turso db copy mwandi-waters mwandi-waters-pre-0005
+turso db show mwandi-waters-pre-0005 --url
+turso db tokens create mwandi-waters-pre-0005
+```
+
+```powershell
+# Option B — a read-only file snapshot (includes indexes)
+cd packages\web
+bun scripts/run-hosted.ts export-hosted-snapshot.ts SNAPSHOT_PATH=C:\temp\pre-0005.db
+```
+
+## (ii) Rehearse against the copy first
+
+```powershell
+# Against the file snapshot (must be a file: URL, never libsql://)
+cd packages\web
+$env:DATABASE_URL = "file:C:\temp\pre-0005.db"
+$env:ALLOW_LOCAL_FILE = "true"
+$env:CONFIRM_HOSTED_MIGRATION = "yes"
+bun run db:migrate-hosted-0005
+```
+
+To rehearse against the Turso copy from Option A instead, run the helper with the
+copy's URL/token (the helper loads them from `HOSTED_DATABASE_URL` /
+`HOSTED_DATABASE_AUTH_TOKEN` in the root `.env`, or pass them explicitly).
+
+**Expect `RESULT: PASS`.** The script prints the row counts before and after and
+fails loudly if anything changed.
+
+## (iii) Apply to production
+
+```powershell
+cd packages\web
+bun scripts/run-hosted.ts migrate-hosted-0005.ts CONFIRM_HOSTED_MIGRATION=yes
+```
+
+Or with explicit environment variables:
+
+```powershell
+$env:DATABASE_URL = "libsql://mwandi-waters-...turso.io"
+$env:DATABASE_AUTH_TOKEN = "<token>"
+$env:CONFIRM_HOSTED_MIGRATION = "yes"
+bun run db:migrate-hosted-0005
+```
+
+Then deploy the new code. Deploying first would fail, because the new code reads
+`audit_log`, `onboarding_tokens` and the new columns.
+
+## Verification performed automatically
+
+The script aborts unless all of these hold (and refuses to run when
+`DATABASE_URL` is unset, `CONFIRM_HOSTED_MIGRATION` is not `yes`, or 0005 looks
+already applied):
+
+- Row counts for `clients`, `user`, `invoices`, `payments`, `meter_readings` and
+  `installation_requests` are **identical** before and after.
+- Every `clients` row keeps its id, account number, meter number, phone, status
+  and balance (a full fingerprint is compared).
+- Every login (`user` id / role / `client_id`) is unchanged, and the credential
+  row count is unchanged — i.e. existing logins keep working.
+- No login points at a client id that no longer exists.
+- `PRAGMA foreign_key_check` reports zero violations.
+- `audit_log` and `onboarding_tokens` exist; `clients` has all expected columns,
+  allows `DRAFT`, and has its four indexes; no `__new_clients` leftover.
+
+## If it fails midway
+
+Migration 0005 rebuilds `clients`, so the same guidance as 0003 applies:
+
+| Failed at | State | Recovery |
+|-----------|-------|----------|
+| Before the rebuild (`CREATE`/`ALTER ADD`) | `clients` intact | Re-run from the start; the new tables/columns will already exist |
+| `CREATE TABLE __new_clients` | `clients` intact, `__new_clients` exists | `DROP TABLE __new_clients;` then re-run |
+| **`DROP TABLE clients`** | **`clients` gone, data in `__new_clients`** | **Do NOT re-run.** `ALTER TABLE __new_clients RENAME TO clients;` then re-create the four `clients` indexes |
+| After the rebuild | Migration complete | Re-run the script; it aborts because 0005 is applied |
+
+**If you cannot determine the state:** stop and restore from the copy you made in
+step (i) before retrying.

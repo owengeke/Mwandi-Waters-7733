@@ -72,8 +72,15 @@ bunx drizzle-kit migrate
 ```
 
 The migration files are `drizzle/0000_init.sql` through
-`drizzle/0002_dashing_punisher.sql`. Use `migrate`, not `push`: `push` fails on
+`drizzle/0005_ordinary_dagger.sql`. Use `migrate`, not `push`: `push` fails on
 the generated `invoices.amount_due_kes` column.
+
+Migrations `0003`, `0004` and `0005` also have guarded, per-migration scripts
+(`bun run db:migrate-hosted-0003` / `-0004` / `-0005`) that print baseline row
+counts, apply the migration and verify integrity — see
+`docs/hosted-migration.md`. Migration `0005` adds the client-onboarding schema
+(`audit_log`, `onboarding_tokens`, new `clients` / `installation_requests`
+columns) and **must be applied before the onboarding code is deployed**.
 
 ### 1c. Verify the hosted import
 
@@ -98,8 +105,9 @@ and exit successfully. The Vercel variables are still named `DATABASE_URL` and
 
 ### 1d. Seeding rules
 
-- `bun run db:seed` is **local only**. It now refuses any `DATABASE_URL` that
-  does not start with `file:`, even when `ALLOW_RESEED=true`.
+- `bun run db:seed` is **local only**. It refuses any `DATABASE_URL` that does
+  not start with `file:`, and it also refuses to run when `NODE_ENV=production`
+  or `VERCEL` is set — even when `ALLOW_RESEED=true`.
 - Never run the seed against Turso, staging, or production. To get demo data
   into Turso, import the local snapshot with `--from-file` (step 1a).
 - Back up the local database before every reseed:
@@ -117,6 +125,50 @@ Remove-Item Env:\ALLOW_RESEED
 - Delete the Turso database from the dashboard.
 - Point `DATABASE_URL` back at `file:local.db` for local work.
 - Delete the Vercel deployment if you no longer need it.
+
+### 1f. First-run credentials and demo cleanup (before go-live)
+
+**No credentials are stored in this repository or these docs.** The seed creates
+operator logins only for local development, with a well-known demo password.
+That password is never valid on production: you set the real operator passwords
+through the environment and rotate them before the site is public.
+
+The operator passwords are supplied through environment variables:
+
+| Variable | Used by | Notes |
+| --- | --- | --- |
+| `NEW_PASSWORD` | `bun run db:rotate-credentials` | One-off. Applies to every operator role unless overridden. Put it in the root `.env` (gitignored) for a single run, then remove it. |
+| `NEW_SUPER_ADMIN_PASSWORD` | `bun run db:rotate-credentials` | Optional per-role override for `super_admin`. |
+| `NEW_ADMIN_PASSWORD` | `bun run db:rotate-credentials` | Optional per-role override for `admin`. |
+| `NEW_STAFF_PASSWORD` | `bun run db:rotate-credentials` | Optional per-role override for `staff`. |
+
+Repeatable first-run procedure (against the hosted database):
+
+```powershell
+cd packages\web
+# 1. Add NEW_PASSWORD=<strong-password> to the root .env, then:
+$env:CONFIRM_ROTATE_CREDENTIALS = "yes"
+bun run db:rotate-credentials     # rotates super_admin / admin / staff, clears their sessions, verifies the new hashes
+# 2. Remove NEW_PASSWORD from .env.
+
+# 3. See what demo data would be removed (dry run):
+bun run db:purge-demo
+# 4. Remove the four demo clients and the demo logins:
+$env:CONFIRM_PURGE_DEMO = "yes"
+bun run db:purge-demo
+```
+
+Both scripts read `HOSTED_DATABASE_URL` / `HOSTED_DATABASE_AUTH_TOKEN` from the
+root `.env`. `db:rotate-credentials` prints only roles and addresses, never a
+password, and fails if any new hash does not verify. `db:purge-demo` deletes in
+foreign-key-safe order and re-checks that nothing remains and
+`PRAGMA foreign_key_check` is clean.
+
+> Reminder: the seed dataset ships with a **well-known demo password** on the
+> `super@` / `admin@` / `staff@mwandiwaters.co.ke` logins. It is no longer
+> written down in these docs. Rotate those logins (step 1) **and** remove the
+> demo accounts (step 4) before loading real client data.
+
 
 ---
 
@@ -204,6 +256,9 @@ git push origin main
 | `WHATSAPP_ACCESS_TOKEN` | No | `<token>` | Only for WhatsApp OTP sign-in. |
 | `WHATSAPP_OTP_TEMPLATE` | No | `mwandi_otp` | Defaults to `mwandi_otp`. |
 | `WHATSAPP_OTP_TEMPLATE_LANG` | No | `en` | Defaults to `en`. |
+| `WHATSAPP_ONBOARDING_TEMPLATE` | No | — | Template for the "complete your details" link. Needs `WHATSAPP_PHONE_NUMBER_ID` / `WHATSAPP_ACCESS_TOKEN`. |
+| `WHATSAPP_WELCOME_TEMPLATE` | No | — | Welcome message sent after an account is created. |
+| `WHATSAPP_INVOICE_TEMPLATE` | No | — | Invoice notification template. |
 | `WHATSAPP_API_VERSION` | No | `v23.0` | Defaults to `v23.0`. |
 | `AT_USERNAME`, `AT_API_KEY`, `AT_SENDER_ID` | No | — | SMS fallback. |
 | `ALLOW_RESEED` | **No** | — | Never set this on Vercel. The seed is local-only anyway. |
@@ -283,8 +338,10 @@ Preconditions: the database has the seeded baseline, and the five `MPESA_*`
 credentials are empty (so the demo badge is visible). Sign in at
 `https://mwandi-waters-7733-4n4j.vercel.app/login`.
 
-1. **Sign in as the client.** Use `wanjiru@example.co.ke` / `Mwandi@2026`, or
-   phone `0712 345 678`, or account `ACC-0001`.
+1. **Sign in as the client.** Use `wanjiru@example.co.ke`, or phone
+   `0712 345 678`, or account `ACC-0001`, with the password configured for that
+   login (see section 1f). The seeded demo password is never printed here; set
+   your own with `bun run db:rotate-credentials` before any public demo.
 2. **Overview.** Point out the balance card: **KES 1,560 outstanding**.
 3. **Bills.** Open the Bills section. `INV-00002` is the September 2026 bill:
    18.4 m³, KES 2,760 due, KES 1,200 already paid, due 20 Oct 2026, status
@@ -300,7 +357,8 @@ credentials are empty (so the demo badge is visible). Sign in at
 7. **Receipt.** Click the receipt action on the payment. A server-generated PDF
    opens from `/api/receipts/<paymentId>.pdf`; it shows the client, invoice,
    amount, M-Pesa receipt number, and date.
-8. **Staff view.** Sign in as `staff@mwandiwaters.co.ke` / `Mwandi@2026`:
+8. **Staff view.** Sign in as `staff@mwandiwaters.co.ke` with the staff password
+   configured in section 1f:
    `/staff/payments` (the ledger) shows the new payment. For the admin console,
    sign in as `admin@mwandiwaters.co.ke` and open `/admin/payments`; the nested
    route loads instead of a blank screen. Visiting `/dashboard` as staff
@@ -337,11 +395,15 @@ transactions. It does not touch other clients or the seeded payment history.
 ## 5. Pre-demo security checklist
 
 - [ ] No secrets in git; `.env` is ignored.
-- [ ] `ALLOW_RESEED` is not set on Vercel.
+- [ ] `ALLOW_RESEED` is not set on Vercel, and the seed refuses production anyway.
 - [ ] `BETTER_AUTH_SECRET` is a fresh random value, not the local one.
-- [ ] Demo passwords are changed or the demo accounts are removed before real
-      client data is loaded.
+- [ ] Operator passwords rotated with `bun run db:rotate-credentials` (section
+      1f) — the demo password no longer works for `super@` / `admin@` / `staff@`.
+- [ ] Demo clients and demo logins removed with `bun run db:purge-demo` before
+      real client data is loaded (section 1f).
 - [ ] Turso token is scoped to this database and rotated if it leaks.
 - [ ] Receipt access is authenticated and ownership-checked (already enforced
       in `routes/mpesa.ts`).
 - [ ] `/api/health` is green and the callback URL is HTTPS.
+
+For the full go-live sequence, see [`docs/go-live.md`](./docs/go-live.md).

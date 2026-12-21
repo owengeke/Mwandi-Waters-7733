@@ -36,7 +36,10 @@ export function BalanceCard({
   const settled = balance <= 0;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-primary/15 bg-card p-6 shadow-[0_1px_0_rgba(11,27,46,0.02)] md:p-7">
+    <div
+      className="rise relative overflow-hidden rounded-2xl border border-primary/15 bg-card p-6 shadow-[0_1px_0_rgba(11,27,46,0.02)] md:p-7"
+      style={{ "--i": 1 } as React.CSSProperties}
+    >
       <div className="absolute inset-x-0 top-0 h-1 bg-primary" aria-hidden />
       <div
         className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full border-[22px] border-primary/[0.06]"
@@ -124,7 +127,10 @@ export function OpenInvoicesCard({
   const total = open.reduce((sum, invoice) => sum + outstandingKes(invoice), 0);
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border bg-card">
+    <div
+      className="rise flex flex-col overflow-hidden rounded-xl border bg-card"
+      style={{ "--i": 2 } as React.CSSProperties}
+    >
       <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
         <div>
           <h3 className="text-sm font-bold">Open invoices</h3>
@@ -153,13 +159,17 @@ export function OpenInvoicesCard({
         </div>
       ) : (
         <ul className="flex-1 divide-y">
-          {open.slice(0, 3).map((invoice) => (
-            <li key={invoice.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
+          {open.slice(0, 3).map((invoice, i) => (
+            <li
+              key={invoice.id}
+              className="row-in flex items-center justify-between gap-3 px-5 py-3.5"
+              style={{ "--i": i } as React.CSSProperties}
+            >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs font-semibold">{invoice.invoiceNumber}</span>
                   {invoice.status === "OVERDUE" && (
-                    <span className="rounded-full bg-destructive/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
+                    <span className="pulse-soft rounded-full bg-destructive/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
                       Overdue
                     </span>
                   )}
