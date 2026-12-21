@@ -7,7 +7,7 @@
  * inside a transaction, nulling all payment links. PRAGMA foreign_keys=OFF
  * only works per-statement outside a transaction.
  *
- * Execute each statement (split by --> statement-breakpoint) individually
+ * Execute each statement (split on the breakpoint markers) individually
  * in a single shell session so PRAGMA foreign_keys=OFF remains effective.
  */
 PRAGMA foreign_keys=OFF;--> statement-breakpoint
